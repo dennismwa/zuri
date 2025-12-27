@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zuri Services - Detailed Service Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                        accent: '#f093fb'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50">
+
+<!-- Service Details Modal -->
+<div id="serviceModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden overflow-y-auto">
+    <div class="min-h-screen px-4 text-center">
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-primary to-secondary px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="modalTitle" class="text-2xl font-bold text-white">Service Details</h3>
+                    <button onclick="closeModal()" class="text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="px-6 py-6">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Service Information -->
+                    <div>
+                        <div id="serviceImage" class="w-full h-48 bg-gray-200 rounded-lg mb-6 overflow-hidden">
+                            <img src="" alt="Service" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <div id="serviceInfo">
+                            <!-- Service details will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h4 class="text-xl font-bold text-gray-800 mb-4">Book This Service</h4>
+                        <form id="bookingForm" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">Full Name</label>
+                                    <input type="text" id="customerName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Your full name" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+                                    <input type="tel" id="customerPhone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="+254 XXX XXX XXX" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
+                                <input type="email" id="customerEmail" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="your@email.com" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Service Location</label>
+                                <select id="serviceLocation" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                                    <option value="">Select your location</option>
+                                    <option value="nairobi">Nairobi</option>
+                                    <option value="mombasa">Mombasa</option>
+                                    <option value="kisumu">Kisumu</option>
+                                    <option value="nakuru">Nakuru</option>
+                                    <option value="eldoret">Eldoret</option>
+                                    <option value="thika">Thika</option>
+                                    <option value="other">Other Location</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Preferred Date & Time</label>
+                                <input type="datetime-local" id="preferredDateTime" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+
+                            <div id="serviceSpecificFields">
+                                <!-- Service-specific fields will be populated here -->
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Additional Requirements</label>
+                                <textarea id="additionalRequirements" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none" placeholder="Any specific requirements, timeline, or special instructions..."></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Budget Range (KSh)</label>
+                                <select id="budgetRange" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">Select budget range</option>
+                                    <option value="under-5k">Under 5,000</option>
+                                    <option value="5k-15k">5,000 - 15,000</option>
+                                    <option value="15k-30k">15,000 - 30,000</option>
+                                    <option value="30k-50k">30,000 - 50,000</option>
+                                    <option value="50k-100k">50,000 - 100,000</option>
+                                    <option value="over-100k">Over 100,000</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 px-6 rounded-lg font-bold hover:from-green-600 hover:to-green-700 transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2">
+                                <i class="fab fa-whatsapp text-xl"></i>
+                                <span>Send Details via WhatsApp</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Service Grid Section -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">Our Professional Services</h2>
+            <p class="text-xl text-gray-600">Click on any service to see detailed information and book instantly</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="servicesGrid">
+            <!-- Services will be populated here by JavaScript -->
+        </div>
+    </div>
+</section>
+
+<script>
+// WhatsApp Configuration
+const WHATSAPP_NUMBER = "254758256440";
+
+// Comprehensive Service Data with Details
+const servicesData = {
+    'web-design': {
+        name: 'Web Design & Development',
+        category: 'digital',
+        image: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=500&h=300&fit=crop',
+        shortDescription: 'Professional website design and development services',
+        fullDescription: 'Transform your business with stunning, responsive websites that convert visitors into customers. Our expert developers create modern, fast, and SEO-optimized websites using the latest technologies.',
+        features: [
+            'Responsive Design (Mobile, Tablet, Desktop)',
+            'SEO Optimization',
+            'Content Management System (CMS)',
+            'E-commerce Integration',
+            'Social Media Integration',
+            'Contact Forms & Lead Generation',
+            'Analytics Setup',
+            'Free SSL Certificate',
+            '1 Year Free Hosting',
+            '6 Months Free Maintenance'
+        ],
+        pricing: 'Starting from KSh 15,000',
+        duration: '1-3 weeks',
+        portfolio: ['Corporate Websites', 'E-commerce Stores', 'Landing Pages', 'Portfolios'],
+        specificFields: [
+            {
+                type: 'select',
+                name: 'websiteType',
+                label: 'Website Type',
+                options: ['Business Website', 'E-commerce Store', 'Portfolio Site', 'Blog/News Site', 'Landing Page', 'Other']
+            },
+            {
+                type: 'number',
+                name: 'pages',
+                label: 'Number of Pages',
+                placeholder: 'e.g., 5-10 pages'
+            },
+            {
+                type: 'textarea',
+                name: 'features',
+                label: 'Required Features',
+                placeholder: 'e.g., Contact forms, payment integration, user accounts...'
+            }
+        ]
+    },
+    'handyman': {
+        name: 'Handyman Services',
+        category: 'home',
+        image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&h=300&fit=crop',
+        shortDescription: 'Expert home repairs and maintenance services',
+        fullDescription: 'From minor repairs to major installations, our skilled handymen handle all your home maintenance needs with precision and care. Available for both emergency and scheduled services.',
+        features: [
+            'Electrical Repairs & Installation',
+            'Plumbing Fixes',
+            'Carpentry Work',
+            'Painting & Wall Repairs',
+            'Furniture Assembly',
+            'Door & Window Repairs',
+            'Ceiling Fan Installation',
+            'Shelving & Storage Solutions',
+            'Emergency Repairs',
+            'Same-Day Service Available'
+        ],
+        pricing: 'Starting from KSh 2,500',
+        duration: '2-8 hours',
+        portfolio: ['Home Repairs', 'Office Maintenance', 'Furniture Assembly', 'Emergency Fixes'],
+        specificFields: [
+            {
+                type: 'select',
+                name: 'serviceType',
+                label: 'Type of Work',
+                options: ['Electrical', 'Plumbing', 'Carpentry', 'Painting', 'General Repairs', 'Installation', 'Emergency Repair']
+            },
+            {
+                type: 'select',
+                name: 'urgency',
+                label: 'Urgency Level',
+                options: ['Emergency (Same Day)', 'Urgent (Within 2 Days)', 'Normal (Within a Week)', 'Flexible']
+            },
+            {
+                type: 'textarea',
+                name: 'problemDescription',
+                label: 'Describe the Problem',
+                placeholder: 'Please describe what needs to be fixed or installed...'
+            }
+        ]
+    },
+    'plumbing': {
+        name: 'Professional Plumbing Services',
+        category: 'home',
+        image: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=500&h=300&fit=crop',
+        shortDescription: 'Licensed plumbers for all your water and drainage needs',
+        fullDescription: 'Expert plumbing solutions for residential and commercial properties. Our licensed plumbers handle everything from minor leaks to complete system installations with guaranteed quality workmanship.',
+        features: [
+            'Leak Detection & Repair',
+            'Pipe Installation & Replacement',
+            'Drain Cleaning & Unblocking',
+            'Water Heater Services',
+            'Toilet Repair & Installation',
+            'Faucet & Fixture Installation',
+            'Emergency Plumbing Services',
+            'Septic Tank Services',
+            'Water Pressure Solutions',
+            '24/7 Emergency Response'
+        ],
+        pricing: 'Starting from KSh 3,000',
+        duration: '1-6 hours',
+        portfolio: ['Residential Plumbing', 'Commercial Plumbing', 'Emergency Services', 'New Installations'],
+        specificFields: [
+            {
+                type: 'select',
+                name: 'issueType',
+                label: 'Plumbing Issue',
+                options: ['Leaking Pipes', 'Blocked Drains', 'Toilet Problems', 'Water Heater Issues', 'Low Water Pressure', 'New Installation', 'Emergency Repair']
+            },
+            {
+                type: 'select',
+                name: 'propertyType',
+                label: 'Property Type',
+                options: ['Residential House', 'Apartment', 'Office Building', 'Commercial Property', 'Other']
+            },
+            {
+                type: 'textarea',
+                name: 'issueDetails',
+                label: 'Issue Description',
+                placeholder: 'Describe the plumbing problem in detail...'
+            }
+        ]
+    },
+    'gardening': {
+        name: 'Garden Maintenance & Landscaping',
+        category: 'home',
+        image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=300&fit=crop',
+        shortDescription: 'Transform your outdoor space with professional gardening',
+        fullDescription: 'Create and maintain beautiful outdoor spaces with our expert gardening and landscaping services. From design to maintenance, we help you achieve the garden of your dreams.',
+        features: [
+            'Garden Design & Planning',
+            'Lawn Installation & Maintenance',
+            'Tree & Shrub Planting',
+            'Flower Bed Creation',
+            'Irrigation System Installation',
+            'Garden Cleanup & Weeding',
+            'Hedge Trimming & Pruning',
+            'Soil Testing & Treatment',
+            'Seasonal Garden Care',
+            'Organic Gardening Solutions'
+        ],
+        pricing: 'Starting from KSh 4,000',
+        duration: '4 hours - 2 weeks',
+        portfolio: ['Residential Gardens', 'Commercial Landscaping', 'Garden Maintenance', 'Irrigation Systems'],
+        specificFields: [
+            {
+                type: 'select',
+                name: 'gardenService',
+                label: 'Garden Service',
+                options: ['New Garden Design', 'Garden Maintenance', 'Lawn Care', 'Tree Services', 'Irrigation Installation', 'Garden Cleanup']
+            },
+            {
+                type: 'text',
+                name: 'gardenSize',
+                label: 'Garden Size',
+                placeholder: 'e.g., 100 square meters'
+            },
+            {
+                type: 'textarea',
+                name: 'gardenVision',
+                label: 'Your Garden Vision',
+                placeholder: 'Describe what you want your garden to look like...'
+            }
+        ]
+    },
+    'cleaning': {
+        name: 'Professional Cleaning Services',
+        category: 'business',
+        image: 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=500&h=300&fit=crop',
+        shortDescription: 'Comprehensive cleaning for homes and offices',
+        fullDescription: 'Keep your spaces spotless with our professional cleaning services. We use eco-friendly products and modern equipment to ensure your environment is clean, healthy, and welcoming.',
+        features: [
+            'Deep House Cleaning',
+            'Office & Commercial Cleaning',
+            'Move-in/Move-out Cleaning',
+            'Post-Construction Cleanup',
+            'Window Cleaning',
+            'Carpet & Upholstery Cleaning',
+            'Bathroom Deep Clean',
+            'Kitchen Deep Clean',
+            'Regular Maintenance Cleaning',
+            'Eco-Friendly Products'
+        ],
+        pricing: 'Starting from KSh 2,000',
+        duration: '2-8 hours',
+        portfolio: ['Residential Cleaning', 'Office Cleaning', 'Commercial Spaces', 'Specialized Cleaning'],
+        specificFields: [
+            {
+                type: 'select',
+                name: 'cleaningType',
+                label: 'Cleaning Type',
+                options: ['One-time Deep Clean', 'Regular Weekly Cleaning', 'Bi-weekly Cleaning', 'Monthly Cleaning', 'Move-in/Move-out', 'Post-Construction']
+            },
+            {
+                type: 'select',
+                name: 'spaceType',
+                label: 'Space Type',
+                options: ['Residential Home', 'Apartment', 'Office', 'Commercial Building', 'Other']
+            },
+            {
+                type: 'number',
+                name: 'rooms',
+                label: 'Number of Rooms',
+                placeholder: 'How many rooms to clean?'
+            }
+        ]
+    },
+    'car-wash': {
+        name: 'Mobile Car Wash & Detailing',
+        category: 'automotive',
+        image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=500&h=300&fit=crop',
+        shortDescription: 'Professional car cleaning at your location',
+        fullDescription: 'Premium mobile car wash and detailing services that come to you. We use professional-grade equipment and eco-friendly products to keep your vehicle looking its best.',
+        features: [
+            'Exterior Wash & Wax',
+            'Interior Vacuuming & Cleaning',
+            'Engine Bay Cleaning',
+            'Tire & Rim Detailing',
+            'Leather Conditioning',
+            'Dashboard & Console Care',
+            'Window Cleaning (Inside & Out)',
+            'Odor Elimination',
+            'Paint Protection',
+            'Mobile Service (We Come to You)'
+        ],
+        pricing: 'Starting from KSh 1,500',
+        duration: '1-3 hours',
+        portfolio: ['Personal Vehicles', 'Corporate Fleets', 'Luxury Cars', 'Regular Maintenance'],
+        specificFields: [
+            {
+                type: 'select',
+                name: 'vehicleType',
+                label: 'Vehicle Type',
+                options: ['Sedan', 'SUV', 'Hatchback', 'Pickup Truck', 'Van', 'Motorcycle', 'Other']
+            },
+            {
+                type: 'select',
+                name: 'servicePackage',
+                label: 'Service Package',
+                options: ['Basic Wash', 'Standard Clean', 'Premium Detail', 'Full Service Detail', 'Custom Package']
+            },
+            {
+                type: 'textarea',
+                name: 'specialRequests',
+                label: 'Special Requests',
+                placeholder: 'Any specific areas that need attention or special services...'
+            }
+        ]
+    }
+};
+
+// Function to render services grid
+function renderServices() {
+    const container = document.getElementById('servicesGrid');
+    container.innerHTML = Object.keys(servicesData).map(serviceId => {
+        const service = servicesData[serviceId];
+        return `
+            <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden cursor-pointer" onclick="openServiceModal('${serviceId}')">
+                <img src="${service.image}" alt="${service.name}" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">${service.name}</h3>
+                    <p class="text-gray-600 mb-4">${service.shortDescription}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-primary font-bold">${service.pricing}</span>
+                        <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Function to open service modal
+function openServiceModal(serviceId) {
+    const service = servicesData[serviceId];
+    const modal = document.getElementById('serviceModal');
+    
+    // Set modal title
+    document.getElementById('modalTitle').textContent = service.name;
+    
+    // Set service image
+    const serviceImage = document.querySelector('#serviceImage img');
+    serviceImage.src = service.image;
+    serviceImage.alt = service.name;
+    
+    // Populate service information
+    const serviceInfo = document.getElementById('serviceInfo');
+    serviceInfo.innerHTML = `
+        <div class="space-y-6">
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-2">About This Service</h4>
+                <p class="text-gray-600">${service.fullDescription}</p>
+            </div>
+            
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-2">What's Included</h4>
+                <ul class="space-y-1">
+                    ${service.features.map(feature => `<li class="flex items-center text-sm text-gray-600"><i class="fas fa-check text-green-500 mr-2"></i>${feature}</li>`).join('')}
+                </ul>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800">Pricing</h4>
+                    <p class="text-primary font-bold">${service.pricing}</p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800">Duration</h4>
+                    <p class="text-gray-600">${service.duration}</p>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-2">Our Portfolio</h4>
+                <div class="flex flex-wrap gap-2">
+                    ${service.portfolio.map(item => `<span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">${item}</span>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Populate service-specific fields
+    const specificFields = document.getElementById('serviceSpecificFields');
+    specificFields.innerHTML = service.specificFields.map(field => {
+        if (field.type === 'select') {
+            return `
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">${field.label}</label>
+                    <select name="${field.name}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Select ${field.label.toLowerCase()}</option>
+                        ${field.options.map(option => `<option value="${option}">${option}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+        } else if (field.type === 'textarea') {
+            return `
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">${field.label}</label>
+                    <textarea name="${field.name}" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none" placeholder="${field.placeholder}"></textarea>
+                </div>
+            `;
+        } else {
+            return `
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">${field.label}</label>
+                    <input type="${field.type}" name="${field.name}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="${field.placeholder || ''}">
+                </div>
+            `;
+        }
+    }).join('');
+    
+    // Store current service ID for form submission
+    document.getElementById('bookingForm').setAttribute('data-service', serviceId);
+    
+    // Show modal
+    modal.classList.remove('hidden');
+}
+
+// Function to close modal
+function closeModal() {
+    document.getElementById('serviceModal').classList.add('hidden');
+}
+
+// Function to handle form submission
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const serviceId = this.getAttribute('data-service');
+    const service = servicesData[serviceId];
+    const formData = new FormData(this);
+    
+    // Build WhatsApp message
+    let message = `🎯 *NEW SERVICE REQUEST*\n\n`;
+    message += `*Service:* ${service.name}\n`;
+    message += `*Customer:* ${formData.get('customerName') || document.getElementById('customerName').value}\n`;
+    message += `*Phone:* ${formData.get('customerPhone') || document.getElementById('customerPhone').value}\n`;
+    message += `*Email:* ${formData.get('customerEmail') || document.getElementById('customerEmail').value}\n`;
+    message += `*Location:* ${formData.get('serviceLocation') || document.getElementById('serviceLocation').value}\n`;
+    
+    const preferredDateTime = document.getElementById('preferredDateTime').value;
+    if (preferredDateTime) {
+        message += `*Preferred Date/Time:* ${new Date(preferredDateTime).toLocaleString()}\n`;
+    }
+    
+    // Add service-specific fields
+    const specificFields = service.specificFields;
+    specificFields.forEach(field => {
+        const value = document.querySelector(`[name="${field.name}"]`).value;
+        if (value) {
+            message += `*${field.label}:* ${value}\n`;
+        }
+    });
+    
+    const additionalRequirements = document.getElementById('additionalRequirements').value;
+    if (additionalRequirements) {
+        message += `*Additional Requirements:* ${additionalRequirements}\n`;
+    }
+    
+    const budgetRange = document.getElementById('budgetRange').value;
+    if (budgetRange) {
+        message += `*Budget Range:* ${budgetRange}\n`;
+    }
+    
+    message += `\n*Service Details:*\n${service.shortDescription}\n`;
+    message += `*Pricing:* ${service.pricing}\n`;
+    message += `*Duration:* ${service.duration}\n\n`;
+    message += `Please confirm availability and provide a detailed quote. Thank you! 🙏`;
+    
+    // Send to WhatsApp
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+    
+    window.open(whatsappUrl, '_blank');
+    
+    // Close modal and show success message
+    closeModal();
+    alert('Your service request has been sent to WhatsApp! We will respond shortly.');
+});
+
+// Close modal when clicking outside
+document.getElementById('serviceModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+
+// Initialize services grid on page load
+document.addEventListener('DOMContentLoaded', function() {
+    renderServices();
+});
+</script>
+
+</body>
+</html>
